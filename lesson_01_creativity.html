@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L1 · Where Do Ideas Come From? · Futurium C1+</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+/* ─── FUTURIUM BRAND TOKENS ─── */
+:root {
+  --white:       #FFFFFF;
+  --smoke:       #F4F4F4;
+  --light-grey:  #CDD6E5;
+  --grey:        #A7B5CC;
+  --mid-grey:    #869BAB;
+  --black:       #000000;
+  --yellow:      #FFFDA2;
+  --blue:        #B7CCFF;
+  --pink:        #FFD3F9;
+  --orange:      #FF7C54;
+  --head-font:   'Unbounded', 'Arial Black', Arial, sans-serif;
+  --body-font:   'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { background: var(--smoke); color: var(--black); font-family: var(--body-font); font-size: 14px; line-height: 1.7; overflow-x: hidden; }
+
+/* PROGRESS */
+.progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: var(--black); z-index: 1000; width: 0%; transition: width 0.1s linear; }
+
+/* UTILITIES */
+.tag { display: inline-block; padding: 3px 10px; font-family: var(--head-font); font-size: 9px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.rubric { font-family: var(--head-font); font-size: 9px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--mid-grey); }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 40px; }
+.fade-in { opacity: 0; transform: translateY(18px); transition: opacity 0.5s ease, transform 0.5s ease; }
+.fade-in.visible { opacity: 1; transform: none; }
+
+/* NAV */
+nav { background: var(--white); border-bottom: 1px solid var(--light-grey); position: sticky; top: 0; z-index: 50; }
+.nav-inner { max-width: 1100px; margin: 0 auto; padding: 0 40px; height: 52px; display: flex; align-items: center; justify-content: space-between; }
+.nav-logo { font-family: var(--head-font); font-size: 12px; font-weight: 900; letter-spacing: 0.25em; text-transform: uppercase; }
+.nav-tags { display: flex; gap: 6px; }
+
+/* HERO */
+.hero { background: var(--light-grey); position: relative; overflow: hidden; }
+.sun-rays { position: absolute; right: -60px; top: -80px; width: 520px; height: 520px; pointer-events: none; opacity: 0.22; }
+.hero-inner { max-width: 1100px; margin: 0 auto; padding: 64px 40px 0; position: relative; z-index: 2; }
+.hero-eyebrow { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+.planet { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.hero-title { font-family: var(--head-font); font-size: clamp(44px, 7.5vw, 96px); font-weight: 900; line-height: 0.92; letter-spacing: -0.02em; text-transform: uppercase; max-width: 820px; margin-bottom: 28px; }
+.hero-title .accent { color: var(--mid-grey); }
+.hero-byline { max-width: 520px; font-size: 13px; line-height: 1.8; color: var(--mid-grey); border-left: 2px solid var(--black); padding-left: 14px; margin-bottom: 48px; }
+.hero-stats { display: flex; border-top: 1px solid var(--grey); }
+.stat { flex: 1; padding: 18px 28px; border-right: 1px solid var(--grey); }
+.stat:last-child { border-right: none; }
+.stat-label { font-family: var(--head-font); font-size: 8px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--mid-grey); margin-bottom: 4px; }
+.stat-value { font-family: var(--head-font); font-size: 12px; font-weight: 700; }
+
+/* SECTION HEADER */
+.sec-header { display: flex; align-items: center; gap: 16px; padding: 48px 0 32px; }
+.sec-num { font-family: var(--head-font); font-size: 11px; font-weight: 700; color: var(--mid-grey); letter-spacing: 0.1em; }
+.sec-title { font-family: var(--head-font); font-size: 18px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; }
+.sec-time { margin-left: auto; }
+
+/* LEAD-IN */
+.leadin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--light-grey); margin-bottom: 2px; }
+.leadin-card { background: var(--white); padding: 28px 32px; position: relative; }
+.leadin-card .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+.leadin-card h3 { font-family: var(--head-font); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mid-grey); margin-bottom: 12px; }
+.leadin-card p, .leadin-card ul { font-size: 13px; line-height: 1.8; }
+.leadin-card ul { list-style: none; }
+.leadin-card ul li { padding: 4px 0; }
+.leadin-card ul li::before { content: "✦ "; font-size: 9px; }
+.big-q { background: var(--black); color: var(--white); padding: 36px 40px; }
+.big-q .bq-label { font-family: var(--head-font); font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--grey); margin-bottom: 14px; }
+.big-q .bq-text { font-family: var(--head-font); font-size: clamp(18px, 2.6vw, 28px); font-weight: 900; line-height: 1.2; }
+.big-q .bq-note { margin-top: 14px; font-size: 12px; color: var(--grey); font-style: italic; }
+
+/* CHUNK CARDS */
+.chunk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--light-grey); }
+.chunk-card { background: var(--white); padding: 22px 24px; transition: background 0.15s; }
+.chunk-card:hover { background: var(--smoke); }
+.chunk-phrase { font-family: var(--head-font); font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.01em; margin-bottom: 6px; }
+.chunk-transl { font-size: 11px; color: var(--mid-grey); font-style: italic; margin-bottom: 8px; }
+.chunk-ex { font-size: 12px; line-height: 1.65; color: var(--black); border-left: 2px solid var(--light-grey); padding-left: 10px; }
+
+/* ARTICLE */
+.article-wrap { background: var(--white); border: 1px solid var(--light-grey); padding: 40px 44px; position: relative; margin-bottom: 16px; }
+.article-source { display: inline-block; background: var(--grey); color: var(--white); font-family: var(--head-font); font-size: 8px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; padding: 5px 12px; margin-bottom: 28px; }
+.article-wrap p { font-size: 14px; line-height: 2.05; color: var(--black); margin-bottom: 18px; }
+.article-wrap p:last-child { margin-bottom: 0; }
+mark { background: rgba(255, 253, 162, 0.6); padding: 1px 3px; border-radius: 1px; }
+.pullquote { border-left: 4px solid var(--yellow); background: var(--smoke); padding: 20px 24px; margin: 24px 0; font-size: 14px; font-style: italic; line-height: 1.8; }
+.pullquote cite { display: block; margin-top: 8px; font-family: var(--head-font); font-size: 10px; font-style: normal; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mid-grey); }
+
+/* TASK BOX */
+.task-box { border: 1.5px solid var(--black); padding: 20px 24px; margin-top: 14px; background: var(--white); }
+.task-box.yellow { border-color: var(--yellow); background: rgba(255,253,162,0.15); }
+.task-box.blue   { border-color: var(--blue); background: rgba(183,204,255,0.12); }
+.task-label { font-family: var(--head-font); font-size: 9px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 10px; }
+.task-box ol { padding-left: 18px; }
+.task-box ul { list-style: none; padding-left: 0; }
+.task-box ul li { padding: 6px 0; border-bottom: 1px solid var(--smoke); font-size: 13px; line-height: 1.75; }
+.task-box ul li::before { content: "✦ "; font-size: 9px; }
+.task-box ol li, .task-box p { font-size: 13px; line-height: 1.8; margin-bottom: 4px; }
+
+/* GRAMMAR */
+.grammar-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--light-grey); }
+.grammar-panel { background: var(--white); padding: 32px; }
+.grammar-panel h3 { font-family: var(--head-font); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 20px; }
+.sent-ex { background: var(--smoke); border-left: 3px solid var(--blue); padding: 10px 14px; margin-bottom: 10px; font-size: 13px; line-height: 1.65; }
+.sent-ex .hl { font-weight: 700; }
+.sent-ex .focus { font-style: italic; }
+.rule-box { background: var(--blue); color: var(--black); padding: 18px 20px; margin-top: 16px; }
+.rule-box .rl { font-family: var(--head-font); font-size: 9px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 6px; }
+.rule-box p { font-size: 12px; line-height: 1.7; }
+.notice-list { list-style: none; counter-reset: nq; }
+.notice-list li { counter-increment: nq; display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--light-grey); font-size: 13px; line-height: 1.7; }
+.notice-list li::before { content: counter(nq); font-family: var(--head-font); font-size: 11px; font-weight: 700; color: var(--black); background: var(--blue); width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; font-size: 10px; }
+
+/* FUNCTIONAL LANGUAGE */
+.fl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--light-grey); }
+.fl-col { background: var(--white); padding: 28px 32px; }
+.fl-col h3 { font-family: var(--head-font); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mid-grey); margin-bottom: 18px; }
+.fl-item { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--smoke); }
+.fl-item:last-child { border-bottom: none; }
+.fl-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.fl-phrase { font-size: 13px; font-weight: 700; }
+.fl-note { font-size: 11px; color: var(--mid-grey); font-style: italic; margin-top: 2px; }
+
+/* SPEAKING */
+.speak-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--light-grey); margin-bottom: 2px; }
+.speak-card { background: var(--white); padding: 24px; }
+.speak-card .sc-num { font-family: var(--head-font); font-size: 38px; font-weight: 900; color: var(--light-grey); line-height: 1; margin-bottom: 12px; }
+.speak-card h3 { font-family: var(--head-font); font-size: 12px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px; }
+.speak-card p { font-size: 12px; line-height: 1.75; color: var(--mid-grey); }
+.output-challenge { background: var(--orange); color: var(--black); padding: 32px 36px; }
+.output-challenge h3 { font-family: var(--head-font); font-size: 14px; font-weight: 900; margin-bottom: 10px; letter-spacing: 0.04em; }
+.output-challenge p { font-size: 13px; margin-bottom: 16px; }
+.output-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.output-step { background: rgba(0,0,0,0.12); padding: 12px 16px; font-size: 12px; line-height: 1.6; }
+
+/* HOMEWORK */
+.hw { background: var(--yellow); padding: 72px 0 64px; position: relative; overflow: hidden; }
+.hw::after { content: 'HW'; position: absolute; right: 36px; bottom: -24px; font-family: var(--head-font); font-size: 200px; font-weight: 900; color: rgba(0,0,0,0.04); line-height: 1; pointer-events: none; }
+.hw-eyebrow { font-family: var(--head-font); font-size: 9px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 16px; }
+.hw-title { font-family: var(--head-font); font-size: clamp(32px, 5.5vw, 62px); font-weight: 900; line-height: 0.95; text-transform: uppercase; margin-bottom: 6px; }
+.hw-sub { font-size: 13px; color: rgba(0,0,0,0.55); margin-bottom: 44px; }
+.hw-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: rgba(0,0,0,0.10); position: relative; z-index: 2; }
+.hw-card { background: rgba(255,255,255,0.55); padding: 26px 22px; transition: background 0.2s; }
+.hw-card:hover { background: rgba(255,255,255,0.8); }
+.hw-card-num { font-family: var(--head-font); font-size: 9px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(0,0,0,0.4); margin-bottom: 10px; }
+.hw-card h3 { font-family: var(--head-font); font-size: 14px; font-weight: 900; margin-bottom: 8px; line-height: 1.2; }
+.hw-card p { font-size: 12px; line-height: 1.8; color: rgba(0,0,0,0.7); }
+.hw-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
+.hw-chip { background: var(--black); color: var(--yellow); padding: 2px 8px; font-family: var(--head-font); font-size: 9px; font-weight: 700; letter-spacing: 0.06em; }
+.hw-tip { margin-top: 28px; border-left: 3px solid var(--black); padding: 14px 18px; background: rgba(0,0,0,0.07); font-size: 12px; line-height: 1.75; color: rgba(0,0,0,0.7); position: relative; z-index: 2; }
+
+/* FOOTER */
+footer { background: var(--white); border-top: 1px solid var(--light-grey); padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; }
+.footer-logo { font-family: var(--head-font); font-size: 11px; font-weight: 900; letter-spacing: 0.25em; opacity: 0.35; }
+.footer-meta { font-size: 10px; color: var(--mid-grey); letter-spacing: 0.06em; font-family: var(--head-font); }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .leadin-grid, .grammar-grid, .fl-grid { grid-template-columns: 1fr; }
+  .speak-grid, .hw-cards { grid-template-columns: 1fr; }
+  .chunk-grid { grid-template-columns: 1fr 1fr; }
+  .output-steps { grid-template-columns: 1fr; }
+  .wrap { padding: 0 20px; }
+  .hero-stats { flex-wrap: wrap; }
+  .stat { min-width: 50%; }
+  footer { flex-direction: column; gap: 8px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="prog"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <span class="nav-logo">Futurium</span>
+    <div class="nav-tags">
+      <span class="tag" style="background:var(--blue);color:var(--black)">Module 01</span>
+      <span class="tag" style="background:var(--smoke);color:var(--mid-grey);border:1px solid var(--light-grey)">C1 / C1+</span>
+      <span class="tag" style="background:var(--smoke);color:var(--mid-grey);border:1px solid var(--light-grey)">Stesha</span>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <svg class="sun-rays" viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
+    <g stroke="#A7B5CC" stroke-width="1" fill="none">
+      <line x1="250" y1="250" x2="500" y2="100"/><line x1="250" y1="250" x2="480" y2="30"/>
+      <line x1="250" y1="250" x2="500" y2="170"/><line x1="250" y1="250" x2="500" y2="250"/>
+      <line x1="250" y1="250" x2="490" y2="330"/><line x1="250" y1="250" x2="440" y2="420"/>
+      <line x1="250" y1="250" x2="340" y2="490"/><line x1="250" y1="250" x2="250" y2="500"/>
+      <line x1="250" y1="250" x2="130" y2="470"/><line x1="250" y1="250" x2="50" y2="410"/>
+      <line x1="250" y1="250" x2="10" y2="320"/><line x1="250" y1="250" x2="0"  y2="250"/>
+      <line x1="250" y1="250" x2="20" y2="170"/><line x1="250" y1="250" x2="80" y2="80"/>
+      <line x1="250" y1="250" x2="170" y2="20"/><line x1="250" y1="250" x2="250" y2="0"/>
+      <line x1="250" y1="250" x2="340" y2="20"/><line x1="250" y1="250" x2="420" y2="60"/>
+    </g>
+    <circle cx="90"  cy="70"  r="6"  fill="#FFFDA2"/>
+    <circle cx="430" cy="50"  r="5"  fill="#FFFDA2"/>
+    <circle cx="470" cy="360" r="7"  fill="#FFFDA2"/>
+    <circle cx="60"  cy="390" r="4"  fill="#FFFDA2"/>
+    <circle cx="280" cy="480" r="5"  fill="#FFFDA2"/>
+    <circle cx="470" cy="200" r="4"  fill="#FFFDA2"/>
+  </svg>
+
+  <div class="hero-inner">
+    <div class="hero-eyebrow">
+      <span class="planet" style="background:var(--yellow)"></span>
+      <span class="tag" style="background:var(--yellow);color:var(--black)">Lesson 1 of 4</span>
+      <span class="rubric">· The Creative Mind</span>
+    </div>
+    <h1 class="hero-title">
+      Where Do<br>Ideas<br><span class="accent">Come From?</span>
+    </h1>
+    <p class="hero-byline">
+      Based on James McCrae's essay <em>Creative Alchemy</em> (Substack) — exploring intuition, ego, and the moment before an idea arrives. Authentic text · C1 collocations · guided grammar discovery.
+    </p>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-label">Duration</div><div class="stat-value">60 min</div></div>
+    <div class="stat"><div class="stat-label">Grammar</div><div class="stat-value">Cleft Sentences</div></div>
+    <div class="stat"><div class="stat-label">Key Chunks</div><div class="stat-value">6 collocations</div></div>
+    <div class="stat"><div class="stat-label">Source</div><div class="stat-value">Substack · McCrae</div></div>
+    <div class="stat"><div class="stat-label">Output</div><div class="stat-value">Mini pitch · 3 min</div></div>
+  </div>
+</header>
+
+
+<!-- 01 · LEAD-IN -->
+<div style="background:var(--white)" class="fade-in">
+<div class="wrap">
+  <div class="sec-header">
+    <span class="sec-num">01</span>
+    <h2 class="sec-title">Lead-In</h2>
+    <span class="tag sec-time" style="background:var(--yellow);color:var(--black)">5 min</span>
+  </div>
+  <div class="leadin-grid">
+    <div class="leadin-card">
+      <div class="bar" style="background:var(--yellow)"></div>
+      <h3>Look &amp; React</h3>
+      <p>Your teacher shows two images: a person painting in total absorption — and a person staring at a blank screen, visibly stuck.</p>
+      <br>
+      <p>Which feeling do you recognise more in your own work? What does it depend on?</p>
+    </div>
+    <div class="leadin-card">
+      <div class="bar" style="background:var(--blue)"></div>
+      <h3>Quick Reactions — answer out loud</h3>
+      <ul>
+        <li>Do your best ideas come when you're working hard — or when you stop?</li>
+        <li>Have you ever had an idea arrive out of nowhere? Where were you?</li>
+        <li>Do you think creativity is a skill you train — or something that just happens?</li>
+      </ul>
+    </div>
+  </div>
+  <div class="big-q">
+    <div class="bq-label">Opening question · Discuss 2 minutes before reading</div>
+    <div class="bq-text">"When you need a genuinely new idea at work — what do you actually do? Where do you go?"</div>
+    <div class="bq-note">This question stays open throughout the whole lesson. Come back to it at the end.</div>
+  </div>
+</div>
+</div>
+
+
+<!-- 02 · CHUNKS -->
+<div style="background:var(--smoke)" class="fade-in">
+<div class="wrap">
+  <div class="sec-header">
+    <span class="sec-num">02</span>
+    <h2 class="sec-title">Key Collocations &amp; Chunks</h2>
+    <span class="tag sec-time" style="background:var(--yellow);color:var(--black)">8 min</span>
+  </div>
+  <p style="font-size:13px;color:var(--mid-grey);max-width:580px;margin-bottom:24px">Don't memorise these. Find them in the article — that's when they stick.</p>
+
+  <div class="chunk-grid">
+    <div class="chunk-card">
+      <div class="chunk-phrase">set your ego aside</div>
+      <div class="chunk-transl">→ відкинути его, зняти захист</div>
+      <div class="chunk-ex">"It took me a long time to set my ego aside and trust my intuition."</div>
+    </div>
+    <div class="chunk-card">
+      <div class="chunk-phrase">withhold criticism</div>
+      <div class="chunk-transl">→ стримати критику, не судити одразу</div>
+      <div class="chunk-ex">"Withhold criticism and judgment — give ideas room to grow."</div>
+    </div>
+    <div class="chunk-card">
+      <div class="chunk-phrase">attune your awareness</div>
+      <div class="chunk-transl">→ налаштувати увагу / бути в резонансі</div>
+      <div class="chunk-ex">"Attuning your awareness to intuition requires grace, not force."</div>
+    </div>
+    <div class="chunk-card">
+      <div class="chunk-phrase">pick up the signal</div>
+      <div class="chunk-transl">→ вловити сигнал, зловити хвилю</div>
+      <div class="chunk-ex">"The people who have good antennas pick up the signal." — Rick Rubin</div>
+    </div>
+    <div class="chunk-card">
+      <div class="chunk-phrase">breathe (sth) into existence</div>
+      <div class="chunk-transl">→ вдихнути життя, втілити у форму</div>
+      <div class="chunk-ex">"Any act of creativity is breathing spirit into existence."</div>
+    </div>
+    <div class="chunk-card">
+      <div class="chunk-phrase">give (sth) room to grow</div>
+      <div class="chunk-transl">→ дати простір для розвитку</div>
+      <div class="chunk-ex">"Give your ideas room to grow without pressure or expectation."</div>
+    </div>
+  </div>
+
+  <div class="task-box yellow">
+    <div class="task-label">Before You Read</div>
+    <p>Which of these 6 chunks feels closest to how you actually work? Which feels most foreign? Tell your teacher — 1 minute, no preparation.</p>
+  </div>
+</div>
+</div>
+
+
+<!-- 03 · INPUT -->
+<div style="background:var(--white)" class="fade-in">
+<div class="wrap">
+  <div class="sec-header">
+    <span class="sec-num">03</span>
+    <h2 class="sec-title">Input &amp; Noticing</h2>
+    <span class="tag sec-time" style="background:var(--yellow);color:var(--black)">15 min</span>
+  </div>
+
+  <div class="article-wrap">
+    <span class="article-source">James McCrae · Creative Alchemy · Substack 2024</span>
+
+    <p>Where do ideas come from? The truth is nobody knows the answer. One second there is no idea, then one suddenly appears, like a lightbulb turning on. <mark>It often feels like the process of idea generation happens outside our conscious control. It's not something we are doing; it's something that happens to us — <em>through</em> us.</mark></p>
+
+    <p>The original meaning of the word <em>inspiration</em> is to be guided by divine influence. The words <em>spirit</em> and <em>inspiration</em> share the same Latin root: <em>spirare</em>, which means "breath." <mark>Any act of creativity is breathing spirit into existence.</mark></p>
+
+    <p>In modern society we are taught the language of the mind. "I think, therefore I am," Descartes said. We are trained to identify with our thoughts and perceive the world through the lens of reason and logic. But there is only so much we can "figure out" conclusively. <mark>Creativity requires us to move from a state of alert problem-solving to a state of receptivity — from ego to intuition.</mark></p>
+
+    <p>My best ideas are seldom the result of overthinking or critical analysis. They pop into my head unexpectedly. Listening is just as important to the creative process as thinking — maybe more so. It's about slowing down the busy mind and <mark>becoming an antenna for the thought frequency of intuition.</mark></p>
+
+    <div class="pullquote">
+      "I feel like I'm channeling ideas from somewhere else. I believe we all are. We are vehicles for information. When it's ready to come through, it comes through. And <mark>the people who have good antennas pick up the signal.</mark>"
+      <cite>— Rick Rubin</cite>
+    </div>
+
+    <p>Intuition can be hard to grasp because her language is quiet and soft, like a whisper. <mark>Attuning your awareness to the voice of intuition is like trying to catch a butterfly.</mark> It requires grace, not force. Patience, not strength.</p>
+
+    <p>It took me a long time to learn to <mark>set my ego aside and trust my intuition.</mark> It helps to reassure the ego that it will get a chance to review, edit, and revise the work later on. At the beginning, when ideas are not fully formed, it's best to <mark>withhold criticism and judgment — give yourself space to listen, and give your ideas room to grow</mark> without pressure or expectation.</p>
+
+    <p>Creativity is not a problem to solve. It is a message that we receive through awareness and transmit through expression. The deeper the awareness, the deeper the messages we receive. Ideas are all around us, waiting to be born. They just need a carrier.</p>
+  </div>
+
+  <div class="task-box">
+    <div class="task-label">While Reading</div>
+    <ol>
+      <li>Underline all 6 chunks from the previous section as you find them in the text.</li>
+      <li>Circle any sentence where the word order surprised you — where the structure feels unusual.</li>
+      <li>Find 2 places where the author uses contrast (X, not Y). What effect does each one create?</li>
+    </ol>
+  </div>
+
+  <div class="task-box blue" style="margin-top:10px">
+    <div class="task-label">Comprehension — discuss</div>
+    <ul>
+      <li>McCrae says ideas happen "through" us, not because of us. What does that mean in practice — for a designer, a PM, a creative director?</li>
+      <li>What does the Rick Rubin quote mean if you remove all the mysticism? What's the actual advice?</li>
+      <li>Where does ego show up too early in your creative process at Ozero?</li>
+    </ul>
+  </div>
+</div>
+</div>
+
+
+<!-- 04 · GRAMMAR -->
+<div style="background:var(--light-grey)" class="fade-in">
+<div class="wrap">
+  <div class="sec-header">
+    <span class="sec-num">04</span>
+    <h2 class="sec-title">Guided Discovery — Cleft Sentences</h2>
+    <span class="tag sec-time" style="background:var(--blue);color:var(--black)">10 min</span>
+  </div>
+  <p style="font-size:13px;color:var(--mid-grey);max-width:580px;margin-bottom:24px">Look at the sentences. Answer the questions. Arrive at the rule yourself — before we discuss.</p>
+
+  <div class="grammar-grid">
+    <div class="grammar-panel">
+      <h3>Sentences from the article + close cousins</h3>
+      <div class="sent-ex"><span class="hl">It's not something we are doing</span> — it's something that happens <span class="focus">through</span> us.</div>
+      <div class="sent-ex"><span class="hl">What creativity requires</span> is a move from problem-solving to receptivity.</div>
+      <div class="sent-ex"><span class="hl">It was listening, not thinking</span>, that mattered most to McCrae's process.</div>
+      <div class="sent-ex"><span class="hl">It's the people with good antennas</span> who pick up the signal.</div>
+      <div class="sent-ex"><span class="hl">What I had to learn</span> was how to set my ego aside.</div>
+      <div class="rule-box">
+        <div class="rl">Wh-cleft (What-cleft)</div>
+        <p><strong>What + clause + be + [focus]</strong><br>"What surprised me was how suddenly the idea arrived."</p>
+        <br>
+        <div class="rl">It-cleft</div>
+        <p><strong>It + be + [focus] + that/who + rest</strong><br>"It was ego, not lack of skill, that blocked the project."</p>
+      </div>
+    </div>
+    <div class="grammar-panel">
+      <h3>Notice — answer before we discuss</h3>
+      <ol class="notice-list">
+        <li>In sentence 1, McCrae uses "It's… it's…" to create contrast. Why not just write "Ideas happen through us, not because of us"? What's stronger about the cleft version?</li>
+        <li>Sentence 3: could you write "Listening mattered more than thinking"? What does the cleft version do differently?</li>
+        <li>Sentence 4: remove the cleft. What changes? What's emphasised in the original that disappears?</li>
+        <li>When would <em>you</em> use a cleft on a client call or in a presentation? Think of a real example from your work.</li>
+        <li>Rewrite this as a cleft: <em>"Trusting intuition caused the breakthrough on that project."</em></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="task-box" style="background:var(--white)">
+    <div class="task-label">Production — say these out loud, make them real</div>
+    <ol>
+      <li>"What I've noticed about creative work is _______ ."</li>
+      <li>"It was _______ that changed how I approach client briefs."</li>
+      <li>"What my team struggles with at the early stages is _______ ."</li>
+    </ol>
+  </div>
+</div>
+</div>
+
+
+<!-- 05 · FUNCTIONAL LANGUAGE -->
+<div style="background:var(--white)" class="fade-in">
+<div class="wrap">
+  <div class="sec-header">
+    <span class="sec-num">05</span>
+    <h2 class="sec-title">Functional Language</h2>
+    <span class="tag sec-time" style="background:var(--yellow);color:var(--black)">10 min</span>
+  </div>
+  <p style="font-size:13px;color:var(--mid-grey);max-width:600px;margin-bottom:24px">Ready-to-use phrases for explaining creative thinking — or defending creative decisions — to US clients.</p>
+
+  <div class="fl-grid">
+    <div class="fl-col">
+      <h3>Explaining Creative Intuition</h3>
+      <div class="fl-item">
+        <div class="fl-dot" style="background:var(--yellow)"></div>
+        <div>
+          <div class="fl-phrase">The thinking behind this is more instinctive than rational…</div>
+          <div class="fl-note">opens non-logical reasoning without sounding vague</div>
+        </div>
+      </div>
+      <div class="fl-item">
+        <div class="fl-dot" style="background:var(--yellow)"></div>
+        <div>
+          <div class="fl-phrase">What we were trying to capture here is a feeling, not a formula.</div>
+          <div class="fl-note">cleft sentence — positions intent clearly</div>
+        </div>
+      </div>
+      <div class="fl-item">
+        <div class="fl-dot" style="background:var(--yellow)"></div>
+        <div>
+          <div class="fl-phrase">It came from setting the brief aside and just listening.</div>
+          <div class="fl-note">uses today's chunk in a real professional context</div>
+        </div>
+      </div>
+      <div class="fl-item">
+        <div class="fl-dot" style="background:var(--yellow)"></div>
+        <div>
+          <div class="fl-phrase">I want to withhold judgment on this for a second — let me walk you through it first.</div>
+          <div class="fl-note">borrows McCrae's idea to manage the conversation</div>
+        </div>
+      </div>
+    </div>
+    <div class="fl-col">
+      <h3>Handling "Where did this come from?"</h3>
+      <div class="fl-item">
+        <div class="fl-dot" style="background:var(--pink)"></div>
+        <div>
+          <div class="fl-phrase">That's a fair reaction — let me give you the context.</div>
+          <div class="fl-note">acknowledges without being defensive</div>
+        </div>
+      </div>
+      <div class="fl-item">
+        <div class="fl-dot" style="background:var(--pink)"></div>
+        <div>
+          <div class="fl-phrase">I can see where you're coming from — what I'd ask is that you give it a little room to breathe.</div>
+          <div class="fl-note">empathic + creative language; US clients respond well</div>
+        </div>
+      </div>
+      <div class="fl-item">
+        <div class="fl-dot" style="background:var(--pink)"></div>
+        <div>
+          <div class="fl-phrase">It was the brief itself that pushed us in this direction — here's how.</div>
+          <div class="fl-note">cleft — reframes the decision as client-driven</div>
+        </div>
+      </div>
+      <div class="fl-item">
+        <div class="fl-dot" style="background:var(--pink)"></div>
+        <div>
+          <div class="fl-phrase">Would it help if we looked at the feeling before the execution?</div>
+          <div class="fl-note">brings the client into the intuitive space, not just the rationale</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+
+<!-- 06 · SPEAKING OUTPUT -->
+<div style="background:var(--smoke)" class="fade-in">
+<div class="wrap">
+  <div class="sec-header">
+    <span class="sec-num">06</span>
+    <h2 class="sec-title">Speaking Output</h2>
+    <span class="tag sec-time" style="background:var(--yellow);color:var(--black)">10 min</span>
+  </div>
+
+  <div class="speak-grid">
+    <div class="speak-card">
+      <div class="sc-num">A</div>
+      <h3>Revisit the opener</h3>
+      <p>Return to the lead-in question. Answer again now — using at least 3 chunks from today. Has your answer changed after reading McCrae?</p>
+    </div>
+    <div class="speak-card">
+      <div class="sc-num">B</div>
+      <h3>Debate prompt</h3>
+      <p>McCrae says the ego's job is to edit — not to generate. Do you agree? What happens at Ozero when ego shows up too early in the creative process?</p>
+    </div>
+    <div class="speak-card">
+      <div class="sc-num">C</div>
+      <h3>Real scenario</h3>
+      <p>A US client asks: <em>"How did you come up with this concept? It feels a bit unexpected."</em> Respond using today's functional language — no apology, no over-explanation.</p>
+    </div>
+  </div>
+
+  <div class="output-challenge">
+    <h3>⚡ Mini Pitch — 3 minutes, unscripted</h3>
+    <p>Think of a recent creative decision you made at work — a direction you chose, a brief you interpreted boldly, a moment you trusted instinct over logic. Explain it as if presenting to a US client who wasn't in the room.</p>
+    <div class="output-steps">
+      <div class="output-step"><strong>1.</strong> What the brief asked for — and what you noticed beyond it</div>
+      <div class="output-step"><strong>2.</strong> What sparked the direction (logic, intuition, a conversation?)</div>
+      <div class="output-step"><strong>3.</strong> Where ego wanted to take over — and what you did instead</div>
+      <div class="output-step"><strong>4.</strong> How you'd explain this to a sceptical client</div>
+    </div>
+  </div>
+</div>
+</div>
+
+
+<!-- HOMEWORK -->
+<div class="hw" id="homework">
+<div class="wrap">
+  <p class="hw-eyebrow">For Next Week</p>
+  <h2 class="hw-title">Homework</h2>
+  <p class="hw-sub">Three tasks. Come prepared to use this language actively in Lesson 2.</p>
+
+  <div class="hw-cards">
+    <div class="hw-card">
+      <div class="hw-card-num">Task 01 · Reading</div>
+      <h3>Re-read &amp; Annotate</h3>
+      <p>Read the full McCrae article again — slowly, out loud if possible. Find 3 sentences you would genuinely use in your own speech or writing. Write them down and note <em>why</em> each one works for you.</p>
+      <p style="margin-top:8px">Bring them to Lesson 2. Be ready to read one aloud and explain your choice.</p>
+      <div class="hw-chips">
+        <span class="hw-chip">substack article</span>
+        <span class="hw-chip">3 sentences</span>
+        <span class="hw-chip">out loud</span>
+      </div>
+    </div>
+    <div class="hw-card">
+      <div class="hw-card-num">Task 02 · Writing</div>
+      <h3>Cleft Sentence Journal</h3>
+      <p>Write 5 sentences about your work this week. Each must be a cleft sentence. Push yourself to make them feel natural, not like grammar exercises.</p>
+      <p style="margin-top:8px">Example: <em>"It was a conversation with a client, not the brief itself, that gave us the real direction."</em></p>
+      <div class="hw-chips">
+        <span class="hw-chip">It was… that</span>
+        <span class="hw-chip">What… is</span>
+        <span class="hw-chip">5 sentences</span>
+      </div>
+    </div>
+    <div class="hw-card">
+      <div class="hw-card-num">Task 03 · Speaking Prep</div>
+      <h3>Prepare a 2-Min Story</h3>
+      <p>Think of a time you set your ego aside in a creative or professional situation — and something unexpected happened as a result. Prepare to tell it in 2 minutes at the start of Lesson 2.</p>
+      <p style="margin-top:8px">Use at least 2 chunks from today + 1 cleft sentence. No script — just know your story.</p>
+      <div class="hw-chips">
+        <span class="hw-chip">spoken</span>
+        <span class="hw-chip">2 min</span>
+        <span class="hw-chip">2 chunks + cleft</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hw-tip">
+    <strong>Week tip:</strong> McCrae writes that creativity is about "slowing down the busy mind." This week, when you catch yourself forcing an idea — pause. Notice what happens when you give it room to breathe. If something interesting comes up, bring it to Lesson 2.
+  </div>
+</div>
+</div>
+
+
+<footer>
+  <span class="footer-logo">Futurium</span>
+  <span class="footer-meta">Module 01 · Lesson 1 · The Creative Mind · C1/C1+</span>
+  <span class="footer-meta">СИСТЕМНІСТЬ + ЯКІСТЬ = РЕЗУЛЬТАТ</span>
+</footer>
+
+<script>
+  window.addEventListener('scroll', () => {
+    const p = window.scrollY / (document.body.scrollHeight - window.innerHeight);
+    document.getElementById('prog').style.width = (p * 100) + '%';
+  });
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
